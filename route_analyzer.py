@@ -18,9 +18,9 @@ API_URL = f"{ROOT_URL}/RSA/front/Search.jsp"
 TARGET_DOMAIN = "www.daejeon.go.kr"
 OUTPUT_FILENAME = "route_analysis_report.txt"
 DEFAULT_KEYWORD = "청년"
-DEFAULT_MENU = "블로그"
-DEFAULT_START_PAGE = 6
-DEFAULT_END_PAGE = 10
+DEFAULT_MENU = "웹페이지"
+DEFAULT_START_PAGE = 1
+DEFAULT_END_PAGE = 5
 NH = "100"  # 한 페이지당 100개씩 스캔
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 
@@ -161,11 +161,12 @@ def route_process(
 
             params_list = sorted(list(stat.params))
 
-            # 한 줄 요약 포맷
+            # 예시 주소와 함께 출력 포맷 수정
             report_text += (
                 f"  - **엔드포인트:** {endpoint}\n"
                 f"    - **발견 횟수:** {stat.count}회\n"
                 f"    - **사용된 파라미터:** [{', '.join(params_list)}]\n"
+                f"    - **예시 URL:** `{stat.example_url}`\n"  # 💡 예시 URL 추가
             )
     return report_text
 

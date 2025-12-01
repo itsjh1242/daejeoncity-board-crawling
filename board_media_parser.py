@@ -2,7 +2,6 @@ from urllib.parse import urlparse, parse_qs, urlunparse, parse_qsl
 from bs4 import BeautifulSoup
 from typing import Set, Dict, Any, List
 
-# route_types 모듈에서 RouteStat와 PathMap을 임포트했다고 가정
 from route_types import RouteStat, PathMap
 
 
@@ -42,7 +41,6 @@ def parse_board_media(
                 # --------------------------------------------------------
 
                 # 'index_link.do'에서 쿼리 파라미터(ocode) 추출
-                # parse_qsl을 사용하여 쿼리 문자열을 리스트 쌍으로 파싱 후 dict로 변환
                 query_params_original = dict(parse_qsl(url_obj.query))
 
                 # 새로운 쿼리 파라미터 생성: ocode는 원본에서, ccode는 고정 값('001000000000') 추가
@@ -58,7 +56,7 @@ def parse_board_media(
                 new_query = "&".join([f"{k}={v}" for k, v in new_query_params.items()])
 
                 # URL 재조립 (netloc, path, query만 변경)
-                # processed_link가 이제 video/listView.do 형태를 가집니다.
+                # processed_link가 이제 video/listView.do 형태를 가짐
                 processed_link = urlunparse(
                     url_obj._replace(path=new_path, query=new_query)
                 )
@@ -83,8 +81,24 @@ def parse_board_media(
 
                 if prefix not in analysis_data:
                     analysis_data[prefix] = {}
-                if endpoint not in analysis_data[prefix]:
+
+                # 라우트가 처음 발견되었는지 확인
+                is_new_route = endpoint not in analysis_data[prefix]
+
+                if is_new_route:
+                    # 1. RouteStat 객체 생성
                     analysis_data[prefix][endpoint] = RouteStat()
+
+                    # 2. 예시 URL 저장 (가공된 processed_link 사용)
+                    # processed_link는 이미 urlunparse로 전체 문자열이므로 바로 저장
+                    # 도메인 정보(url_obj.netloc)가 필요하다면 이 부분을 수정할 수 있습니다.
+                    # 여기서는 urlparse로 다시 파싱한 url_obj를 사용해 netloc를 붙여줍니다.
+                    full_example_url = url_obj.netloc + url_obj.path
+                    if url_obj.query:
+                        full_example_url += "?" + url_obj.query
+
+                    # 3. 예시 URL 저장 (처음 발견된 링크만 저장)
+                    analysis_data[prefix][endpoint].example_url = full_example_url
 
                 stat = analysis_data[prefix][endpoint]
                 stat.count += 1

@@ -56,8 +56,22 @@ def parse_result_list(
 
                 if prefix not in analysis_data:
                     analysis_data[prefix] = {}
-                if endpoint not in analysis_data[prefix]:
+
+                # 라우트가 처음 발견되었는지 확인
+                is_new_route = endpoint not in analysis_data[prefix]
+
+                if is_new_route:
+                    # 1. RouteStat 객체 생성
                     analysis_data[prefix][endpoint] = RouteStat()
+
+                    # 2. 전체 URL 구성 (도메인 + 경로 + 쿼리)
+                    # scheme(http/https) 없이 도메인부터 저장
+                    full_url = url_obj.netloc + url_obj.path
+                    if url_obj.query:
+                        full_url += "?" + url_obj.query
+
+                    # 3. 예시 URL 저장 (처음 발견된 링크만 저장)
+                    analysis_data[prefix][endpoint].example_url = full_url
 
                 stat = analysis_data[prefix][endpoint]
                 stat.count += 1
